@@ -35,7 +35,7 @@ public class CamSettingsScreen extends Screen {
         exprButtons.clear();
         CamConfig c = CamConfig.get();
         int top = 24;
-        int rows = 10;
+        int rows = 11;
         int step = Math.max(18, Math.min(22, (height - 30) / rows));
         int bh = step - 2;
 
@@ -57,7 +57,8 @@ public class CamSettingsScreen extends Screen {
         addRenderableWidget(toggle(x1, y, COL_W, bh, "Cam", CameraController::isActive, v -> {
             CameraController.setActive(v);
             CameraRenderer.resetFailure();
-        }));
+        })); y += step;
+        addRenderableWidget(toggle(x1, y, COL_W, bh, "Messaggi", () -> c.showMessages, v -> c.showMessages = v));
 
         // ----- colonna 2 -----
         y = top;
@@ -97,6 +98,7 @@ public class CamSettingsScreen extends Screen {
         }).bounds(x2, y, COL_W, bh).build()); y += step;
 
         // ----- riga espressioni -----
+        y = top + 9 * step;
         Expression[] all = Expression.values();
         int ew = (PANEL_W - 4 * 3) / 5;
         for (int i = 0; i < all.length; i++) {

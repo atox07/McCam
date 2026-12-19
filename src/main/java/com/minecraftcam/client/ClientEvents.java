@@ -141,6 +141,7 @@ public final class ClientEvents {
         }
 
         private static void bar(Minecraft mc, String msg) {
+            if (!CamConfig.get().showMessages) return;
             mc.player.displayClientMessage(Component.literal("[MinecraftCam] " + msg), true);
         }
     }

@@ -33,6 +33,7 @@ public class CamConfig {
 
     // --- Varie ---
     public boolean showIndicator = true;
+    public boolean showMessages = true; // messaggi in action bar (cam on/off, espressioni, modalita')
 
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static CamConfig instance = new CamConfig();
@@ -41,9 +42,34 @@ public class CamConfig {
 
     public static Path dir() { return FMLPaths.CONFIGDIR.get().resolve("minecraftcam"); }
 
+    /** Cartella della mod dentro mods/: .minecraft/mods/minecraftcam/ */
+    public static Path modFolder() { return FMLPaths.MODSDIR.get().resolve("minecraftcam"); }
+
+    /** Dove vanno le skin delle espressioni: .minecraft/mods/minecraftcam/expressions/ */
+    public static Path expressionsDir() { return modFolder().resolve("expressions"); }
+
+    /** Crea le cartelle (e un LEGGIMI) al primo avvio. */
+    public static void ensureFolders() {
+        try {
+            Files.createDirectories(expressionsDir());
+            Path readme = modFolder().resolve("LEGGIMI.txt");
+            if (!Files.exists(readme)) {
+                Files.writeString(readme,
+                    "MinecraftCam\r\n\r\n"
+                  + "expressions/  ->  metti qui le skin delle espressioni (PNG, qualsiasi risoluzione, layout skin 64x64 o multipli):\r\n"
+                  + "                 neutral.png, happy.png, angry.png, surprised.png, sad.png\r\n"
+                  + "                 Dopo averle sostituite: /minecraftcam reload (o riavvia il gioco).\r\n"
+                  + "La configurazione e' in config/minecraftcam/config.json (o dal menu F7 in gioco).\r\n");
+            }
+        } catch (Exception e) {
+            MinecraftCam.LOGGER.error("[MinecraftCam] Impossibile creare la cartella in mods/", e);
+        }
+    }
+
     public static void load() {
         try {
             Files.createDirectories(dir());
+            ensureFolders();
             Path p = dir().resolve("config.json");
             if (Files.exists(p)) {
                 try (Reader r = Files.newBufferedReader(p)) {

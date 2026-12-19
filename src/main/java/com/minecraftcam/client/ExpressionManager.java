@@ -35,13 +35,26 @@ public final class ExpressionManager {
     private static final Map<Expression, ResourceLocation> TEXTURES = new EnumMap<>(Expression.class);
     private static Expression current = null; // null = skin originale
 
-    public static Path dir() { return CamConfig.dir().resolve("expressions"); }
+    public static Path dir() { return CamConfig.expressionsDir(); }
+
+    /** Vecchie versioni usavano config/minecraftcam/expressions: copia i PNG nella nuova cartella. */
+    private static void migrateOld() {
+        Path old = CamConfig.dir().resolve("expressions");
+        if (!Files.isDirectory(old)) return;
+        for (Expression ex : Expression.values()) {
+            Path o = old.resolve(ex.id + ".png"), n = dir().resolve(ex.id + ".png");
+            try {
+                if (Files.exists(o) && !Files.exists(n)) Files.copy(o, n);
+            } catch (Exception ignored) {}
+        }
+    }
 
     /** Da chiamare sul render thread (FMLClientSetupEvent#enqueueWork). */
     public static void reload() {
         TextureManager tm = Minecraft.getInstance().getTextureManager();
         try {
             Files.createDirectories(dir());
+            migrateOld();
         } catch (Exception e) {
             MinecraftCam.LOGGER.error("[MinecraftCam] Impossibile creare la cartella expressions", e);
             return;

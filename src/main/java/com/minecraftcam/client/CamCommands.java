@@ -35,6 +35,7 @@ public final class CamCommands {
         root.then(bool("pip", b -> c.showPip = b, () -> c.showPip));
         root.then(bool("indicator", b -> c.showIndicator = b, () -> c.showIndicator));
         root.then(bool("lowres", b -> c.lowResPass = b, () -> c.lowResPass));
+        root.then(bool("messages", b -> c.showMessages = b, () -> c.showMessages));
         root.then(bool("window", b -> c.separateWindow = b, () -> c.separateWindow));
 
         root.then(Commands.literal("reload").executes(ctx -> {
