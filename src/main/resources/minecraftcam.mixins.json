@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.minecraftcam.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "minecraftcam.refmap.json",
+  "client": [
+    "AbstractClientPlayerMixin",
+    "GameRendererInvoker"
+  ],
+  "injectors": { "defaultRequire": 1 }
+}

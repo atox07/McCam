@@ -1,0 +1,41 @@
+name: Build MinecraftCam
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      # Fallback: se il Gradle wrapper non e' nel repo, lo genera al volo.
+      - name: Setup Gradle (solo per generare il wrapper se manca)
+        if: ${{ hashFiles('gradlew', 'gradle/wrapper/gradle-wrapper.jar') == '' }}
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.1.1'
+
+      - name: Generate wrapper if missing
+        if: ${{ hashFiles('gradlew', 'gradle/wrapper/gradle-wrapper.jar') == '' }}
+        run: gradle wrapper --gradle-version 8.1.1
+
+      - name: Make gradlew executable
+        run: chmod +x ./gradlew
+
+      - name: Build
+        run: ./gradlew build
+
+      - name: Upload mod jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: minecraftcam-jar
+          path: build/libs/*.jar
+          if-no-files-found: error

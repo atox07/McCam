@@ -1,0 +1,11 @@
+{
+  "key.categories.minecraftcam": "MinecraftCam",
+  "key.minecraftcam.toggle": "Attiva/Disattiva Cam",
+  "key.minecraftcam.lock": "Blocca/Sblocca Posizione (Treppiede/Drone)",
+  "key.minecraftcam.gui": "Apri Impostazioni Cam",
+  "key.minecraftcam.expr1": "Espressione 1 - Neutrale",
+  "key.minecraftcam.expr2": "Espressione 2 - Felice",
+  "key.minecraftcam.expr3": "Espressione 3 - Arrabbiato",
+  "key.minecraftcam.expr4": "Espressione 4 - Sorpreso",
+  "key.minecraftcam.expr5": "Espressione 5 - Triste"
+}
