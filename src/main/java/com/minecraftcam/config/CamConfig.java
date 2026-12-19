@@ -28,7 +28,7 @@ public class CamConfig {
     // --- Cattura / finestra OBS ---
     public boolean separateWindow = false;
     public int captureHeight = 720;    // risoluzione verticale del RenderTarget (larghezza = 16:9)
-    public int maxFps = 30;            // framerate massimo di rendering della cam (0 = illimitato)
+    public int maxFps = 60;            // framerate massimo di rendering della cam (0 = illimitato)
     public boolean adaptiveResolution = true; // renderizza alla risoluzione di uscita invece che a quella della finestra
 
     // --- Varie ---
@@ -83,7 +83,7 @@ public class CamConfig {
         sideOffset = Math.max(-10f, Math.min(10f, sideOffset));
         fov = Math.max(10f, Math.min(110f, fov));
         smoothing = Math.max(0f, Math.min(50f, smoothing));
-        pipWidth = Math.max(64, Math.min(1280, pipWidth));
+        pipWidth = Math.max(64, Math.min(3840, pipWidth));
         pipCorner = Math.max(0, Math.min(3, pipCorner));
         pipMargin = Math.max(0, Math.min(200, pipMargin));
         captureHeight = Math.max(144, Math.min(2160, captureHeight));

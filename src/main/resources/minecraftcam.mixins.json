@@ -6,7 +6,8 @@
   "refmap": "minecraftcam.refmap.json",
   "client": [
     "AbstractClientPlayerMixin",
-    "GameRendererInvoker"
+    "GameRendererInvoker",
+    "LevelRendererMixin"
   ],
   "injectors": { "defaultRequire": 1 }
 }

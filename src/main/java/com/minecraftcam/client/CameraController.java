@@ -3,7 +3,6 @@ package com.minecraftcam.client;
 import com.minecraftcam.config.CamConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
 /** Calcola posa (posizione + rotazione) della cam virtuale. */
@@ -66,8 +65,8 @@ public final class CameraController {
         // La cam punta sempre al volto (occhi) del giocatore: in modalita' treppiede fa pan/tilt.
         double dx = eye.x - pos.x, dy = eye.y - pos.y, dz = eye.z - pos.z;
         double horiz = Math.sqrt(dx * dx + dz * dz);
-        yaw = (float) (Mth.atan2(-dx, dz) * 57.2957795D);
-        pitch = (float) (-(Mth.atan2(dy, horiz) * 57.2957795D));
+        yaw = (float) (Math.atan2(-dx, dz) * 57.2957795D);
+        pitch = (float) (-(Math.atan2(dy, horiz) * 57.2957795D));
     }
 
     private CameraController() {}

@@ -50,8 +50,14 @@ public final class CameraRenderer {
         if (!cfg.showPip && !cfg.separateWindow) return;
 
         long now = System.nanoTime();
-        if (cfg.maxFps > 0 && now - lastRender < 1_000_000_000L / cfg.maxFps) return;
-        lastRender = now;
+        if (cfg.maxFps > 0) {
+            long interval = 1_000_000_000L / cfg.maxFps;
+            if (now - lastRender < interval) return;
+            // cadenza regolare (evita il "judder" da frame alternati lunghi/corti)
+            lastRender = (now - lastRender > 2 * interval) ? now : lastRender + interval;
+        } else {
+            lastRender = now;
+        }
 
         ensureTarget(cfg);
         if (!renderPass(mc, cfg, partialTick)) return;

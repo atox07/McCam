@@ -27,7 +27,7 @@ public final class CamCommands {
         root.then(num("side", -10, 10, v -> c.sideOffset = (float) v, () -> c.sideOffset));
         root.then(num("fov", 10, 110, v -> c.fov = (float) v, () -> c.fov));
         root.then(num("smoothing", 0, 50, v -> c.smoothing = (float) v, () -> c.smoothing));
-        root.then(num("pipwidth", 64, 1280, v -> c.pipWidth = (int) v, () -> c.pipWidth));
+        root.then(num("pipwidth", 64, 3840, v -> c.pipWidth = (int) v, () -> c.pipWidth));
         root.then(num("pipcorner", 0, 3, v -> c.pipCorner = (int) v, () -> c.pipCorner)); // 0 TL, 1 TR, 2 BL, 3 BR
         root.then(num("pipmargin", 0, 200, v -> c.pipMargin = (int) v, () -> c.pipMargin));
         root.then(num("resolution", 144, 2160, v -> c.captureHeight = (int) v, () -> c.captureHeight));

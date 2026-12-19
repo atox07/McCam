@@ -2,6 +2,7 @@ package com.minecraftcam.client;
 
 import com.minecraftcam.client.ExpressionManager.Expression;
 import com.minecraftcam.config.CamConfig;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
@@ -17,13 +18,15 @@ import java.util.function.DoubleConsumer;
 /**
  * Impostazioni della cam (default F7). Non mette in pausa il gioco e non oscura lo sfondo:
  * il PiP resta visibile e ogni modifica e' applicata in tempo reale. Salva alla chiusura.
+ * Il pannello si sposta sul lato opposto al PiP, cosi' l'anteprima resta sempre visibile.
  */
 public class CamSettingsScreen extends Screen {
     private static final int[] RES = {360, 540, 720, 1080, 1440};
-    private static final String[] CORNERS = {"Alto-sx", "Alto-dx", "Basso-sx", "Basso-dx"};
+    private static final String[] CORNER_ICONS = {"\u2196", "\u2197", "\u2199", "\u2198"}; // TL TR BL BR
+    private static final int COL_W = 150, GAP = 6, PANEL_W = COL_W * 2 + GAP;
 
     private final List<Button> exprButtons = new ArrayList<>();
-    private int panelBottom;
+    private int panelLeft, panelBottom;
 
     public CamSettingsScreen() { super(Component.literal("MinecraftCam")); }
 
@@ -31,72 +34,84 @@ public class CamSettingsScreen extends Screen {
     protected void init() {
         exprButtons.clear();
         CamConfig c = CamConfig.get();
-        int colW = 150, gap = 6, left = 12, top = 24;
+        int top = 24;
         int rows = 10;
         int step = Math.max(18, Math.min(22, (height - 30) / rows));
         int bh = step - 2;
-        int x1 = left, x2 = left + colW + gap;
+
+        // pannello sul lato opposto al PiP
+        boolean pipOnLeft = c.pipCorner % 2 == 0;
+        panelLeft = pipOnLeft ? Math.max(12, width - PANEL_W - 12) : 12;
+        int x1 = panelLeft, x2 = panelLeft + COL_W + GAP;
 
         // ----- colonna 1: slider -----
         int y = top;
-        addRenderableWidget(new CfgSlider(x1, y, colW, bh, "Zoom (FOV)", 10, 110, c.fov, v -> c.fov = (float) v)); y += step;
-        addRenderableWidget(new CfgSlider(x1, y, colW, bh, "Distanza", 0.3, 20, c.distance, v -> c.distance = (float) v)); y += step;
-        addRenderableWidget(new CfgSlider(x1, y, colW, bh, "Altezza", -5, 5, c.heightOffset, v -> c.heightOffset = (float) v)); y += step;
-        addRenderableWidget(new CfgSlider(x1, y, colW, bh, "Laterale", -10, 10, c.sideOffset, v -> c.sideOffset = (float) v)); y += step;
-        addRenderableWidget(new CfgSlider(x1, y, colW, bh, "Morbidezza", 0, 50, c.smoothing, v -> c.smoothing = (float) v)); y += step;
-        addRenderableWidget(new CfgSlider(x1, y, colW, bh, "FPS cam", 0, 120, c.maxFps, v -> c.maxFps = (int) Math.round(v))); y += step;
-        addRenderableWidget(new CfgSlider(x1, y, colW, bh, "Larghezza PiP", 64, 640, c.pipWidth, v -> c.pipWidth = (int) Math.round(v))); y += step;
-        addRenderableWidget(toggle(x1, y, colW, bh, "Cam", CameraController::isActive, v -> {
+        addRenderableWidget(new CfgSlider(x1, y, COL_W, bh, "Zoom (FOV)", 10, 110, c.fov, v -> c.fov = (float) v)); y += step;
+        addRenderableWidget(new CfgSlider(x1, y, COL_W, bh, "Distanza", 0.3, 20, c.distance, v -> c.distance = (float) v)); y += step;
+        addRenderableWidget(new CfgSlider(x1, y, COL_W, bh, "Altezza", -5, 5, c.heightOffset, v -> c.heightOffset = (float) v)); y += step;
+        addRenderableWidget(new CfgSlider(x1, y, COL_W, bh, "Laterale", -10, 10, c.sideOffset, v -> c.sideOffset = (float) v)); y += step;
+        addRenderableWidget(new CfgSlider(x1, y, COL_W, bh, "Morbidezza", 0, 50, c.smoothing, v -> c.smoothing = (float) v)); y += step;
+        addRenderableWidget(new CfgSlider(x1, y, COL_W, bh, "FPS cam", 0, 120, c.maxFps, v -> c.maxFps = (int) Math.round(v))); y += step;
+        addRenderableWidget(new CfgSlider(x1, y, COL_W, bh, "Grandezza PiP", 64, Math.max(128, width - 24), c.pipWidth,
+                v -> c.pipWidth = (int) Math.round(v))); y += step;
+        addRenderableWidget(toggle(x1, y, COL_W, bh, "Cam", CameraController::isActive, v -> {
             CameraController.setActive(v);
             CameraRenderer.resetFailure();
         }));
 
-        // ----- colonna 2: pulsanti -----
+        // ----- colonna 2 -----
         y = top;
-        addRenderableWidget(Button.builder(Component.literal("Angolo PiP: " + CORNERS[c.pipCorner]), b -> {
-            c.pipCorner = (c.pipCorner + 1) % 4;
-            b.setMessage(Component.literal("Angolo PiP: " + CORNERS[c.pipCorner]));
-        }).bounds(x2, y, colW, bh).build()); y += step;
+        // 4 angoli: selezione diretta
+        int cw = (COL_W - 3 * 2) / 4;
+        for (int i = 0; i < 4; i++) {
+            final int corner = i;
+            Component label = Component.literal(CORNER_ICONS[i]);
+            if (c.pipCorner == i) label = Component.literal(CORNER_ICONS[i]).withStyle(ChatFormatting.GREEN);
+            addRenderableWidget(Button.builder(label, b -> {
+                c.pipCorner = corner;
+                rebuildWidgets(); // il pannello si sposta dall'altro lato se serve
+            }).bounds(x2 + i * (cw + 2), y, cw, bh).build());
+        }
+        y += step;
 
         addRenderableWidget(Button.builder(Component.literal("Risoluzione: " + c.captureHeight + "p"), b -> {
             int idx = 0;
             for (int i = 0; i < RES.length; i++) if (RES[i] <= c.captureHeight) idx = i;
             c.captureHeight = RES[(idx + 1) % RES.length];
             b.setMessage(Component.literal("Risoluzione: " + c.captureHeight + "p"));
-        }).bounds(x2, y, colW, bh).build()); y += step;
+        }).bounds(x2, y, COL_W, bh).build()); y += step;
 
-        addRenderableWidget(toggle(x2, y, colW, bh, "PiP", () -> c.showPip, v -> c.showPip = v)); y += step;
-        addRenderableWidget(toggle(x2, y, colW, bh, "Indicatore", () -> c.showIndicator, v -> c.showIndicator = v)); y += step;
-        addRenderableWidget(toggle(x2, y, colW, bh, "Finestra OBS", () -> c.separateWindow, v -> c.separateWindow = v)); y += step;
-        addRenderableWidget(toggle(x2, y, colW, bh, "Res. adattiva", () -> c.adaptiveResolution, v -> c.adaptiveResolution = v)); y += step;
+        addRenderableWidget(toggle(x2, y, COL_W, bh, "PiP", () -> c.showPip, v -> c.showPip = v)); y += step;
+        addRenderableWidget(toggle(x2, y, COL_W, bh, "Indicatore", () -> c.showIndicator, v -> c.showIndicator = v)); y += step;
+        addRenderableWidget(toggle(x2, y, COL_W, bh, "Finestra OBS", () -> c.separateWindow, v -> c.separateWindow = v)); y += step;
+        addRenderableWidget(toggle(x2, y, COL_W, bh, "Res. adattiva", () -> c.adaptiveResolution, v -> c.adaptiveResolution = v)); y += step;
 
         addRenderableWidget(Button.builder(lockLabel(), b -> {
             if (CameraController.isActive()) CameraController.toggleLock();
             b.setMessage(lockLabel());
-        }).bounds(x2, y, colW, bh).build()); y += step;
+        }).bounds(x2, y, COL_W, bh).build()); y += step;
 
         addRenderableWidget(Button.builder(Component.literal("Ripristina default"), b -> {
             c.copyFrom(new CamConfig());
             rebuildWidgets();
-        }).bounds(x2, y, colW, bh).build()); y += step;
+        }).bounds(x2, y, COL_W, bh).build()); y += step;
 
         // ----- riga espressioni -----
-        int total = colW * 2 + gap;
         Expression[] all = Expression.values();
-        int ew = (total - 4 * 3) / 5;
+        int ew = (PANEL_W - 4 * 3) / 5;
         for (int i = 0; i < all.length; i++) {
             Expression ex = all[i];
             Button b = Button.builder(exprLabel(ex), btn -> {
                 ExpressionManager.toggle(ex);
                 refreshExpr();
-            }).bounds(left + i * (ew + 3), y, ew, bh).build();
+            }).bounds(panelLeft + i * (ew + 3), y, ew, bh).build();
             exprButtons.add(b);
             addRenderableWidget(b);
         }
         y += step;
 
         addRenderableWidget(Button.builder(Component.literal("Fatto"), b -> onClose())
-                .bounds(left, y, total, bh).build());
+                .bounds(panelLeft, y, PANEL_W, bh).build());
         panelBottom = y + bh + 6;
     }
 
@@ -126,9 +141,8 @@ public class CamSettingsScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        // pannello a sinistra: lo sfondo di gioco e il PiP restano visibili per l'anteprima live
-        g.fill(6, 6, 12 + 306 + 6, panelBottom, 0xB0000000);
-        g.drawString(font, "MinecraftCam  -  impostazioni (F7)", 12, 12, 0xFFFFFF, false);
+        g.fill(panelLeft - 6, 6, panelLeft + PANEL_W + 6, panelBottom, 0xB0000000);
+        g.drawString(font, "MinecraftCam  -  impostazioni (F7)", panelLeft, 12, 0xFFFFFF, false);
         super.render(g, mouseX, mouseY, partialTick);
     }
 
