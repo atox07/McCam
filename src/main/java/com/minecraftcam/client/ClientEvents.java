@@ -86,6 +86,18 @@ public final class ClientEvents {
             if (e.phase == TickEvent.Phase.START) CameraRenderer.onFrameStart(e.renderTickTime);
         }
 
+        /**
+         * Forza yaw/pitch della cam virtuale: viene applicato dopo Camera#setup, quindi vale a prescindere
+         * dalla rotazione dell'entita' fantasma (che risultava ignorata: la cam guardava sempre a sud).
+         */
+        @SubscribeEvent
+        public static void onCameraAngles(ViewportEvent.ComputeCameraAngles e) {
+            if (!CameraRenderer.rendering) return;
+            e.setYaw(CameraController.getYaw());
+            e.setPitch(CameraController.getPitch());
+            e.setRoll(0f);
+        }
+
         @SubscribeEvent
         public static void onFov(ViewportEvent.ComputeFov e) {
             if (CameraRenderer.rendering) e.setFOV(CamConfig.get().fov);
@@ -94,6 +106,9 @@ public final class ClientEvents {
         /** Indicatore (wireframe) della cam nel mondo: visibile solo nella vista principale. */
         @SubscribeEvent
         public static void onLevelStage(RenderLevelStageEvent e) {
+            if (CameraRenderer.rendering && CameraRenderer.scaled) {
+                RenderSystem.viewport(0, 0, CameraRenderer.viewW, CameraRenderer.viewH);
+            }
             if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES) return;
             if (CameraRenderer.rendering || !CameraController.isActive() || !CamConfig.get().showIndicator) return;
 

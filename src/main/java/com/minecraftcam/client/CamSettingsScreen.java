@@ -84,7 +84,7 @@ public class CamSettingsScreen extends Screen {
         addRenderableWidget(toggle(x2, y, COL_W, bh, "PiP", () -> c.showPip, v -> c.showPip = v)); y += step;
         addRenderableWidget(toggle(x2, y, COL_W, bh, "Indicatore", () -> c.showIndicator, v -> c.showIndicator = v)); y += step;
         addRenderableWidget(toggle(x2, y, COL_W, bh, "Finestra OBS", () -> c.separateWindow, v -> c.separateWindow = v)); y += step;
-        addRenderableWidget(toggle(x2, y, COL_W, bh, "Res. adattiva", () -> c.adaptiveResolution, v -> c.adaptiveResolution = v)); y += step;
+        addRenderableWidget(toggle(x2, y, COL_W, bh, "Render ridotto (beta)", () -> c.lowResPass, v -> c.lowResPass = v)); y += step;
 
         addRenderableWidget(Button.builder(lockLabel(), b -> {
             if (CameraController.isActive()) CameraController.toggleLock();

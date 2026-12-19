@@ -29,6 +29,9 @@ import org.lwjgl.opengl.GL30;
 public final class CameraRenderer {
     /** true solo durante il passaggio della cam (usato per FOV e per nascondere l'indicatore). */
     public static volatile boolean rendering = false;
+    /** true se il passaggio corrente usa un viewport ridotto (vedi LevelRendererMixin / ClientEvents). */
+    public static volatile boolean scaled = false;
+    public static volatile int viewW = 0, viewH = 0;
 
     private static TextureTarget target;
     private static ArmorStand dummy;
@@ -82,16 +85,12 @@ public final class CameraRenderer {
     }
 
     /**
-     * Fattore di scala (0.25..1) del viewport usato dal passaggio cam.
-     * Torna 1.0 (risoluzione piena) con "Fabulous" o con entita' luminescenti, perche' le catene
-     * di post-processing resettano il viewport a dimensione piena.
+     * Fattore di scala (0.25..1) del viewport. Solo se "Render ridotto" e' attivo e senza Fabulous
+     * (le catene di post-processing usano target a dimensione finestra).
      */
-    private static double computeScale(Minecraft mc, CamConfig cfg, int mw, int mh) {
-        if (!cfg.adaptiveResolution || Minecraft.useShaderTransparency()) return 1.0;
-        for (Entity e : mc.level.entitiesForRendering()) {
-            if (mc.shouldEntityAppearGlowing(e)) return 1.0;
-        }
-        int cropH = (mw * 9 > mh * 16) ? mh : mw * 9 / 16; // altezza del ritaglio 16:9 a risoluzione piena
+    private static double computeScale(CamConfig cfg, int mw, int mh) {
+        if (!cfg.lowResPass || Minecraft.useShaderTransparency()) return 1.0;
+        int cropH = (mw * 9 > mh * 16) ? mh : mw * 9 / 16;
         double s = (double) cfg.captureHeight / cropH;
         return s >= 0.95 ? 1.0 : Math.max(0.25, s);
     }
@@ -119,7 +118,7 @@ public final class CameraRenderer {
             dummy.yRotO = yaw;
             dummy.xRotO = pitch;
 
-            double scale = computeScale(mc, cfg, main.width, main.height);
+            double scale = computeScale(cfg, main.width, main.height);
             int vw = Math.max(32, (int) Math.round(main.width * scale));
             int vh = Math.max(18, (int) Math.round(main.height * scale));
 
@@ -127,7 +126,10 @@ public final class CameraRenderer {
             mc.options.hideGui = true;          // niente nametag/outline
             mc.gameRenderer.setRenderHand(false);
             main.bindWrite(true);
-            if (scale < 1.0) RenderSystem.viewport(0, 0, vw, vh); // stesso aspect ratio della finestra
+            scaled = scale < 1.0;
+            viewW = vw;
+            viewH = vh;
+            if (scaled) RenderSystem.viewport(0, 0, vw, vh); // stesso aspect ratio della finestra
 
             ((GameRendererInvoker) mc.gameRenderer).minecraftcam$renderLevel(pt, Util.getNanos(), new PoseStack());
 
@@ -141,6 +143,7 @@ public final class CameraRenderer {
             return false;
         } finally {
             rendering = false;
+            scaled = false;
             mc.options.hideGui = oldHide;
             mc.gameRenderer.setRenderHand(true);
             mc.setCameraEntity(oldCam);
@@ -160,6 +163,13 @@ public final class CameraRenderer {
         GL30.glBlitFramebuffer(sx, sy, sx + sw, sy + sh,
                 0, 0, target.width, target.height,
                 GL11.GL_COLOR_BUFFER_BIT, GL11.GL_LINEAR);
+        // Rende opaco il frame: l'alpha del mondo e' 0 su cielo/orizzonte e <1 su acqua/vetro,
+        // e nel PiP/finestra farebbe trasparire il bordo (fascia ciano).
+        GlStateManager._glBindFramebuffer(GL30.GL_FRAMEBUFFER, target.frameBufferId);
+        RenderSystem.colorMask(false, false, false, true);
+        RenderSystem.clearColor(0f, 0f, 0f, 1f);
+        RenderSystem.clear(GL11.GL_COLOR_BUFFER_BIT, Minecraft.ON_OSX);
+        RenderSystem.colorMask(true, true, true, true);
         GlStateManager._glBindFramebuffer(GL30.GL_FRAMEBUFFER, 0);
     }
 

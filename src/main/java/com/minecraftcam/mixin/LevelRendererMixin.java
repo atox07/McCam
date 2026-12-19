@@ -10,6 +10,8 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import com.minecraftcam.client.CameraRenderer;
 
 /**
  * Vanilla (1.18+) ricalcola la lista dei chunk nel frustum (renderChunksInFrustum) solo ogni tanto,
@@ -32,5 +34,15 @@ public abstract class LevelRendererMixin {
         } catch (RuntimeException ignored) {
             // storage non ancora pronto (cambio dimensione/ricarica): vanilla ci pensa
         }
+    }
+
+    /**
+     * Prima di disegnare le entita' vanilla fa entityTarget.clear(): questo riporta il viewport a
+     * dimensione finestra e, con il render ridotto, ingrandirebbe entita'/acqua/particelle (sfalsate
+     * rispetto al terreno). Durante il passaggio ridotto disattiviamo quel ramo (niente contorno luminoso).
+     */
+    @Inject(method = "shouldShowEntityOutlines", at = @At("HEAD"), cancellable = true)
+    private void minecraftcam$noOutlinesInLowRes(CallbackInfoReturnable<Boolean> cir) {
+        if (CameraRenderer.rendering && CameraRenderer.scaled) cir.setReturnValue(false);
     }
 }

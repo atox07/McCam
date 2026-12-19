@@ -29,7 +29,7 @@ public class CamConfig {
     public boolean separateWindow = false;
     public int captureHeight = 720;    // risoluzione verticale del RenderTarget (larghezza = 16:9)
     public int maxFps = 60;            // framerate massimo di rendering della cam (0 = illimitato)
-    public boolean adaptiveResolution = true; // renderizza alla risoluzione di uscita invece che a quella della finestra
+    public boolean lowResPass = false; // SPERIMENTALE: renderizza la cam a risoluzione ridotta (piu' veloce)
 
     // --- Varie ---
     public boolean showIndicator = true;
